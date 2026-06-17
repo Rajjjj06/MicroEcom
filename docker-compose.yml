@@ -1,0 +1,72 @@
+services:
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6378:6379"
+
+  mongo:
+    image: mongo:latest
+    container_name: mongo
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "4999:4999"
+    env_file:
+      - ./api-gateway/.env
+    depends_on:
+      - auth-service
+      - product-service
+      - cart-service
+      - order-service
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./auth-service/.env
+    depends_on:
+      - mongo
+
+  product-service:
+    build: ./product-service
+    container_name: product-service
+    ports:
+      - "5001:5001"
+    env_file:
+      - ./product-service/.env
+    depends_on:
+      - mongo
+      - redis
+
+  cart-service:
+    build: ./cart-service
+    container_name: cart-service
+    ports:
+      - "5002:5002"
+    env_file:
+      - ./cart-service/.env
+    depends_on:
+      - mongo
+      - redis
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    ports:
+      - "5003:5003"
+    env_file:
+      - ./order-service/.env
+    depends_on:
+      - mongo
+
+volumes:
+  mongo-data:
